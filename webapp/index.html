@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="application-name" content="Qunta Bangla Hub">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Qunta Bangla Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0d0b1e;--card:#191535;--text:#f3f0ff;--sub:#9d97c9;--acc:#a855f7;--acc2:#ec4899;--r:18px;--line:rgba(127,127,160,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;font-size:15px}
+body.glass{background:linear-gradient(160deg,#1a1040,#0b2a4a 60%,#12304a) fixed}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;padding:10px 12px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+body.glass header{background:rgba(20,12,50,.55);backdrop-filter:blur(14px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#title{font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:700;border-radius:99px;padding:5px 12px;font-size:13px}
+.search{margin-top:8px}
+.search input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;outline:0}
+.search input:focus{border-color:var(--acc)}
+#chips{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;margin-top:8px;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;max-width:100%}
+#chips button{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.2}
+#chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{padding:12px}
+.feed,.grid,.list,.mag{display:grid;gap:14px}
+.grid,.mag{grid-template-columns:1fr 1fr;gap:10px}
+.mag .card:first-child,.grid .adcard,.mag .adcard{grid-column:1/-1}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative;transition:transform .12s}
+body.glass .card{backdrop-filter:blur(10px)}
+.card:active{transform:scale(.985)}
+.th{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--acc),var(--acc2));overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.video-card{cursor:default}.video-th{aspect-ratio:16/9;background:#000}.feed-video{display:block;width:100%;height:100%;max-height:72vh;object-fit:contain;background:#000}.feed{grid-template-columns:minmax(0,1fr)}.feed .video-card{width:100%}
+.grid .th,.mag .card:not(:first-child) .th{aspect-ratio:4/5}
+.play{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;font-size:18px;backdrop-filter:blur(4px)}
+.lock{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:3px 8px;font-size:12px}
+.dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:2px 6px;font-size:12px}
+.catb{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:3px 9px;font-size:12px}
+.cb{padding:10px 12px 12px}
+.cap{font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:1.35em}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;color:var(--sub);font-size:12.5px}
+.list .card{display:flex}
+.list .th{width:128px;flex:none;aspect-ratio:auto;min-height:104px}
+.list .cb{flex:1;min-width:0}
+.adcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;text-align:center;color:var(--sub);font-size:12px;cursor:default}
+.adcard iframe{width:100%;height:110px;border:0;border-radius:10px;background:transparent}
+.adcard .spon{width:100%;padding:14px;border-radius:12px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:700}
+.empty{text-align:center;color:var(--sub);padding:50px 10px;line-height:1.7}
+.spin{text-align:center;color:var(--sub);padding:18px}
+#banner{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:center}
+#banner iframe{width:100%;max-width:640px;height:56px;border:0;background:var(--bg)}
+#banner .spon{width:100%;max-width:640px;padding:10px;text-align:center;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+body.glass nav{background:rgba(20,12,50,.65);backdrop-filter:blur(14px)}
+nav .in{display:flex;width:100%;max-width:640px}
+nav button{flex:1;background:none;padding:9px 0 8px;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{color:var(--acc);font-weight:700}
+#sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.sh{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;border:1px solid var(--line);padding-bottom:calc(16px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sh .th{aspect-ratio:16/9;border-radius:24px 24px 0 0}
+.sx{position:absolute;right:10px;top:10px;z-index:3;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:16px}
+.sb{padding:14px 16px}
+.sb h3{margin:0 0 8px;font-size:17px;line-height:1.35}
+.acts{display:flex;gap:8px;margin:12px 0}
+.acts button{flex:1;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.acts button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;font-weight:700;margin-top:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.or{text-align:center;color:var(--sub);font-size:12px;margin:10px 0 2px}
+.dots{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+.hint{color:var(--sub);font-size:12.5px;text-align:center;margin-top:6px}
+#adov{position:fixed;inset:0;z-index:60;background:#05050a;color:#fff;display:none;flex-direction:column}
+#adov.on{display:flex}
+.adh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:700}
+#adtime{width:38px;height:38px;border-radius:50%;border:3px solid var(--acc2);display:grid;place-items:center}
+#adbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;overflow:auto}
+#adbox iframe{width:100%;max-width:520px;height:60vh;border:0;background:#fff;border-radius:12px}
+.adf{padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.prof{display:grid;gap:12px}
+.reels-feed{height:calc(100dvh - 178px);min-height:360px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:0;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;touch-action:pan-y;}
+.reels-feed::-webkit-scrollbar{display:none}
+.reel{background:#050505;border-radius:0;overflow:hidden;color:white;position:relative;flex:0 0 100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center}
+.reel .th{height:100%;min-height:0;aspect-ratio:auto;max-height:none;background:#000;flex:1;position:relative}
+.reel .th video{width:100%;height:100%;object-fit:contain;background:#000}
+.reelinfo{position:absolute;left:0;right:0;bottom:0;padding:42px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));pointer-events:none}
+.reelinfo b{display:block;line-height:1.4;text-shadow:0 1px 4px #000}.reelinfo .meta{color:#eee;text-shadow:0 1px 4px #000}
+.reelacts{display:flex;gap:8px;margin-top:9px;pointer-events:auto}.reelacts button{background:rgba(35,35,35,.92);color:white;border-radius:12px;padding:10px;flex:1}
+.reel-loader{min-height:56px;display:grid;place-items:center;color:var(--sub);font-size:13px}.reels-empty{padding:45px 10px;text-align:center;color:var(--sub)}.pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.big{font-size:34px;font-weight:800;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:22px}
+.stats small{color:var(--sub)}
+.ref{word-break:break-all;background:rgba(127,127,160,.12);padding:8px 10px;border-radius:10px;font-size:12.5px;margin:8px 0}
+.hist{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hist small{color:var(--sub);flex:none}
+#toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;z-index:80;display:none;max-width:90%;text-align:center}
+.lockscr{min-height:100vh;display:grid;place-items:center;text-align:center;padding:30px;line-height:1.8}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="top"><div id="title">Qunta Bangla Hub</div><div class="pill" id="coin">🪙 0</div></div>
+    <div class="search" id="sbox"><input id="q" type="search" placeholder="🔍 ভিডিও সার্চ করুন..." autocomplete="off"></div>
+    <div id="chips"></div>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="banner"></div>
+<nav><div class="in">
+  <button data-t="home" class="on"><span>🏠</span>হোম</button>
+  <button data-t="reels"><span>▶️</span>Reels</button>
+  <button data-t="fav"><span>⭐</span>Favorite</button>
+  <button data-t="me"><span>👤</span>Profile</button>
+</div></nav>
+<div id="sheet"></div>
+<div id="adov">
+  <div class="adh"><span id="adlabel">বিজ্ঞাপন</span><div id="adtime">5</div></div>
+  <div id="adbox"></div>
+  <div class="adf"><button class="btn" id="adgo" disabled>চালিয়ে যান ▶</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const THEMES = {
+  neon:    {bg:'#0d0b1e',card:'#191535',text:'#f3f0ff',sub:'#9d97c9',acc:'#a855f7',acc2:'#ec4899',r:'18px',layout:'feed'},
+  ocean:   {bg:'#06121f',card:'#0e2236',text:'#e8f4ff',sub:'#8fb0cc',acc:'#22a6f2',acc2:'#00e0c6',r:'16px',layout:'grid'},
+  sunset:  {bg:'#1c0f14',card:'#2c1820',text:'#fff1ea',sub:'#d0a496',acc:'#ff7a45',acc2:'#ff3d81',r:'20px',layout:'feed'},
+  emerald: {bg:'#07150f',card:'#0f2619',text:'#eafff3',sub:'#8ec7a8',acc:'#22c55e',acc2:'#a3e635',r:'16px',layout:'mag'},
+  midnight:{bg:'#000000',card:'#141414',text:'#fafafa',sub:'#a1a1a1',acc:'#facc15',acc2:'#f59e0b',r:'14px',layout:'feed'},
+  light:   {bg:'#f2f5fb',card:'#ffffff',text:'#101828',sub:'#667085',acc:'#2563eb',acc2:'#06b6d4',r:'16px',layout:'grid'},
+  rose:    {bg:'#fff1f5',card:'#ffffff',text:'#3b0a1e',sub:'#a0627a',acc:'#e11d74',acc2:'#fb7185',r:'22px',layout:'feed'},
+  cyber:   {bg:'#05060a',card:'#0b1118',text:'#d7fff8',sub:'#5fb3a8',acc:'#00f5d4',acc2:'#f72585',r:'4px',layout:'list'},
+  royal:   {bg:'#120a24',card:'#1e1338',text:'#fdf6e3',sub:'#b9a8d8',acc:'#d4af37',acc2:'#8b5cf6',r:'18px',layout:'mag'},
+  fire:    {bg:'#140505',card:'#240b0b',text:'#fff0ee',sub:'#d09a94',acc:'#ef4444',acc2:'#f97316',r:'12px',layout:'grid'},
+  mint:    {bg:'#ecfdf5',card:'#ffffff',text:'#052e1c',sub:'#5b8a74',acc:'#10b981',acc2:'#14b8a6',r:'20px',layout:'list'},
+  glass:   {bg:'#1a1040',card:'rgba(255,255,255,.09)',text:'#ffffff',sub:'#c4bde8',acc:'#8b5cf6',acc2:'#38bdf8',r:'22px',layout:'feed',glass:1},
+  aurora:{bg:'#071426',card:'#102b43',text:'#edfbff',sub:'#91c6d4',acc:'#21d4fd',acc2:'#b721ff',r:'20px',layout:'feed'},
+  crimson:{bg:'#19070b',card:'#2a1018',text:'#fff0f2',sub:'#d5a1aa',acc:'#ff3158',acc2:'#ff7b54',r:'16px',layout:'grid'},
+  sapphire:{bg:'#07112b',card:'#101f46',text:'#eff5ff',sub:'#9aafd8',acc:'#4f8cff',acc2:'#40c9ff',r:'18px',layout:'mag'},
+  matrix:{bg:'#020b06',card:'#071b10',text:'#d7ffe5',sub:'#75b58c',acc:'#00e676',acc2:'#a3ff12',r:'8px',layout:'list'},
+  lavender:{bg:'#171326',card:'#27213d',text:'#f7f1ff',sub:'#c0b2db',acc:'#b69cff',acc2:'#ff9de2',r:'22px',layout:'feed'},
+  carbon:{bg:'#090b0f',card:'#171b22',text:'#f4f6f8',sub:'#9da7b3',acc:'#c4ccd6',acc2:'#7f8ea3',r:'12px',layout:'list'},
+  candy:{bg:'#220e25',card:'#351a3a',text:'#fff2ff',sub:'#d7acd9',acc:'#ff62c0',acc2:'#8f7bff',r:'24px',layout:'grid'},
+  arctic:{bg:'#eaf6fb',card:'#ffffff',text:'#102b3a',sub:'#64808e',acc:'#168aad',acc2:'#52b6cf',r:'18px',layout:'feed'}
+};
+
+let cfg = null, tab = 'home', term = '', cat = 0, items = [], offset = 0, more = false, loading = false;
+let skew = 0, cur = null, adCount = 0, obs = null, byId = {}, layout = 'feed';
+
+async function api(path, body) {
+  const o = {headers: {'X-Init': (tg && tg.initData) || ''}};
+  if (body !== undefined) { o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+  const r = await fetch(path, o);
+  if (r.status === 401 || r.status === 403) { lockScreen(r.status); throw new Error('locked'); }
+  if (!r.ok) throw new Error('http' + r.status);
+  return r.json();
+}
+function lockScreen(code) {
+  document.body.innerHTML = '<div class="lockscr"><div>' + (code === 403
+    ? '🔒<br>আগে বটে গিয়ে <b>/start</b> দিন,<br>ক্যাপচা ও জয়েন ভেরিফাই করুন, তারপর অ্যাপ খুলুন।'
+    : '⚠️<br>এই অ্যাপ শুধু টেলিগ্রাম বটের ভিতর থেকে খুলতে হবে।') + '</div></div>';
+}
+function toast(t) {
+  const e = $('#toast'); e.textContent = t; e.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2400);
+}
+function haptic() { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+function applyTheme(k) {
+  const t = THEMES[k] || THEMES.neon, s = document.documentElement.style;
+  s.setProperty('--bg', t.bg); s.setProperty('--card', t.card); s.setProperty('--text', t.text);
+  s.setProperty('--sub', t.sub); s.setProperty('--acc', t.acc); s.setProperty('--acc2', t.acc2); s.setProperty('--r', t.r);
+  document.body.classList.toggle('glass', !!t.glass);
+  layout = t.layout;
+  try { tg.setHeaderColor(t.glass ? '#1a1040' : t.bg); tg.setBackgroundColor(t.glass ? '#1a1040' : t.bg); } catch (e) {}
+}
+function ago(ts) {
+  const d = Math.max(0, Date.now() / 1000 + skew - ts);
+  if (d < 60) return 'এইমাত্র';
+  if (d < 3600) return Math.floor(d / 60) + ' মিনিট আগে';
+  if (d < 86400) return Math.floor(d / 3600) + ' ঘণ্টা আগে';
+  return Math.floor(d / 86400) + ' দিন আগে';
+}
+function dur(s) { if (!s) return ''; return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function num(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'K' : n; }
+
+/* ---------------- ads ---------------- */
+function frameHTML(code) {
+  return '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:sans-serif">' + code;
+}
+function adFrame(code) {
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms');
+  f.srcdoc = frameHTML(code);
+  return f;
+}
+function pick(kinds) {
+  const l = (cfg.ads || []).filter(a => kinds.includes(a.kind));
+  return l.length ? l[Math.floor(Math.random() * l.length)] : null;
+}
+function openExt(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
+function loadSdk(c) {
+  return new Promise((res, rej) => {
+    if (typeof window[c.sdk] === 'function') return res();
+    const s = document.createElement('script');
+    s.src = c.src.startsWith('//') ? 'https:' + c.src : c.src;
+    s.dataset.zone = c.zone; s.dataset.sdk = c.sdk;
+    s.onload = () => res(); s.onerror = () => rej(new Error('sdk'));
+    document.head.appendChild(s);
+  });
+}
+async function runMonetag(v) {
+  const c = JSON.parse(v);
+  await loadSdk(c);
+  await Promise.race([window[c.sdk](), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 60000))]);
+}
+function showAd(ad, sec, label) {
+  return new Promise(res => {
+    const ov = $('#adov'), box = $('#adbox'), go = $('#adgo');
+    ov.classList.add('on'); $('#adlabel').textContent = label; box.innerHTML = ''; go.disabled = true;
+    let left = sec, sdkDone = true, timeDone = false;
+    $('#adtime').textContent = left;
+    if (!ad) box.innerHTML = '<div style="font-size:42px">⏳</div><div>একটু অপেক্ষা করুন...</div>';
+    else if (ad.kind === 'html') { const f = adFrame(ad.value); box.appendChild(f); }
+    else if (ad.kind === 'link') {
+      box.innerHTML = '<div style="font-size:42px">🎁</div><div>স্পনসর পেজ খোলা হয়েছে।<br>ফিরে এসে অপেক্ষা করুন...</div><button class="btn alt" id="adre" style="max-width:260px">আবার খুলুন</button>';
+      openExt(ad.value); $('#adre').onclick = () => openExt(ad.value);
+    } else if (ad.kind === 'monetag') {
+      box.innerHTML = '<div style="font-size:42px">📺</div><div>বিজ্ঞাপন লোড হচ্ছে...</div>'; sdkDone = false;
+      runMonetag(ad.value).catch(() => {}).finally(() => { sdkDone = true; fin(); });
+    }
+    function fin() {
+      if (timeDone && sdkDone) {
+        go.disabled = false;
+        go.onclick = () => { ov.classList.remove('on'); res(true); };
+      }
+    }
+    const iv = setInterval(() => {
+      left--; $('#adtime').textContent = Math.max(left, 0);
+      if (left <= 0) { clearInterval(iv); timeDone = true; fin(); }
+    }, 1000);
+  });
+}
+function adCardHTML() {
+  const h = pick(['html']);
+  if (h) return '<div class="adcard" data-adhtml="' + h.id + '">Sponsored</div>';
+  const o = pick(['link', 'monetag']);
+  return o ? '<div class="adcard"><button class="spon" data-adid="' + o.id + '">🎁 স্পনসর — ট্যাপ করুন</button><span>Sponsored</span></div>' : '';
+}
+function mountAdFrames(root) {
+  root.querySelectorAll('[data-adhtml]').forEach(e => {
+    const a = (cfg.ads || []).find(x => x.id == e.dataset.adhtml);
+    e.removeAttribute('data-adhtml');
+    if (a) { e.innerHTML = ''; e.appendChild(adFrame(a.value)); const s = document.createElement('span'); s.textContent = 'Sponsored'; e.appendChild(s); }
+  });
+}
+function setupBanner() {
+  const b = $('#banner'); b.innerHTML = '';
+  if (!cfg.banner) return;
+  const h = pick(['html']);
+  if (h) { b.appendChild(adFrame(h.value)); return; }
+  const o = pick(['link']);
+  if (o) { const d = document.createElement('div'); d.className = 'spon'; d.textContent = '🎁 Sponsored — ট্যাপ করুন'; d.onclick = () => openExt(o.value); b.appendChild(d); }
+}
+
+/* ---------------- feed ---------------- */
+function cardHTML(v) {
+  byId[v.id] = v;
+  return '<article class="card video-card" data-id="' + v.id + '"><div class="th video-th">' +
+    '<video class="feed-video" controls playsinline preload="metadata" poster="/thumb/' + v.id + '" src="/media/' + v.id + '" aria-label="' + esc(v.caption || 'Video') + '"></video>' +
+    (v.cat ? '<span class="catb">' + esc(v.cat) + '</span>' : '') + '</div>' +
+    '<div class="cb"><div class="cap">' + esc(v.caption || '🎬 ভিডিও') + '</div>' + metaHTML(v) + '</div></article>';
+}
+function metaHTML(v) {
+  return '<div class="meta"><span>👁 ' + num(v.views) + '</span><span>' + (v.liked ? '❤️' : '🤍') + ' ' + num(v.likes) +
+    '</span><span class="ago" data-ts="' + v.ts + '">🕒 ' + ago(v.ts) + '</span></div>';
+}
+function buildHTML(list) {
+  let h = '';
+  const n = cfg.feed_ad_every;
+  list.forEach(v => {
+    h += cardHTML(v); adCount++;
+    if (n > 0 && adCount % n === 0) h += adCardHTML();
+  });
+  return h;
+}
+async function loadFeed(reset) {
+  if (loading) return;
+  loading = true;
+  const box = $('#view');
+  if (reset) { items = []; offset = 0; adCount = 0; box.innerHTML = '<div class="spin">⏳ লোড হচ্ছে...</div>'; }
+  try {
+    const p = new URLSearchParams({offset, limit: 12, q: term, cat, tab: tab === 'fav' ? 'fav' : 'all'});
+    const r = await api('/api/videos?' + p);
+    items = items.concat(r.items); offset += r.items.length; more = r.more;
+    if (reset) {
+      box.innerHTML = r.items.length ? '<div class="' + esc(layout) + '" id="list"></div><div id="sent"></div>'
+        : '<div class="empty">' + (tab === 'fav' ? '⭐ কোনো ফেভারিট নেই।<br>ভিডিও খুলে ⭐ চাপুন।' : '😕 কোনো ভিডিও পাওয়া যায়নি।') + '</div>';
+    }
+    const list = $('#list');
+    if (list) { list.insertAdjacentHTML('beforeend', buildHTML(r.items)); mountAdFrames(list); observeFeedVideos(list); }
+    watchSentinel();
+  } catch (e) { if (reset) $('#view').innerHTML = '<div class="empty">⚠️ লোড হয়নি।<br>আবার চেষ্টা করুন।</div>'; }
+  loading = false;
+}
+function observeFeedVideos(root) {
+  const videos = root.querySelectorAll('video.feed-video:not([data-observed])');
+  if (!videos.length) return;
+  if (!window.feedVideoObserver) {
+    window.feedVideoObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+          if (!video.dataset.viewed) { video.dataset.viewed = '1'; const card = video.closest('[data-id]'); if (card) api('/api/view', {id:Number(card.dataset.id)}).then(r => { const v=byId[card.dataset.id]; if(v){v.views=r.views; refreshCard(v);} }).catch(()=>{}); }
+          video.muted = true;
+          const play = video.play();
+          if (play && play.catch) play.catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, {threshold:[0,0.25,0.65,1]});
+  }
+  videos.forEach(video => { video.dataset.observed = '1'; window.feedVideoObserver.observe(video); });
+}
+function watchSentinel() {
+  if (obs) obs.disconnect();
+  const s = $('#sent');
+  if (!s || !more) return;
+  obs = new IntersectionObserver(es => { if (es[0].isIntersecting) loadFeed(false); }, {rootMargin: '400px'});
+  obs.observe(s);
+}
+function renderChips() {
+  const c = $('#chips');
+  if (!cfg.chips || !cfg.cats.length || tab === 'me') { c.innerHTML = ''; return; }
+  c.innerHTML = '<button data-c="0" class="' + (cat === 0 ? 'on' : '') + '">সব</button>' +
+    cfg.cats.map(x => '<button data-c="' + x.id + '" class="' + (cat === x.id ? 'on' : '') + '">' + esc(x.name) + '</button>').join('');
+}
+
+/* ---------------- sheet ---------------- */
+function sheetHTML(v) {
+  const need = cfg.ads_needed, done = (v._done || 0), ready = done >= need;
+  const canCoin = cfg.coins >= cfg.coin_cost;
+  let dots = ''; for (let i = 0; i < need; i++) dots += '<i class="' + (i < done ? 'on' : '') + '"></i>';
+  return '<div class="sh"><div style="position:relative"><div class="th"><img src="/thumb/' + v.id + '" onerror="this.remove()"><div class="play">🔒</div></div>' +
+    '<button class="sx" id="sx">✕</button></div><div class="sb"><h3>' + esc(v.caption || '🎬 ভাইরাল ভিডিও') + '</h3>' +
+    '<div class="meta"><span>👁 ' + num(v.views) + ' জন দেখেছে</span><span>❤️ ' + num(v.likes) + '</span><span>🕒 ' + ago(v.ts) + '</span></div>' +
+    '<div class="acts"><button id="bLike" class="' + (v.liked ? 'on' : '') + '">' + (v.liked ? '❤️ লাইক' : '🤍 লাইক') + '</button>' +
+    '<button id="bFav" class="' + (v.fav ? 'on' : '') + '">' + (v.fav ? '⭐ সেভড' : '☆ ফেভারিট') + '</button></div>' +
+    '<button class="btn" id="bCoin"' + (canCoin ? '' : ' disabled') + '>🪙 ' + cfg.coin_cost + ' কয়েন দিয়ে আনলক (বিজ্ঞাপন ছাড়া)</button>' +
+    (canCoin ? '' : '<div class="hint">কয়েন নেই — বন্ধুকে রেফার করে কয়েন নিন (প্রোফাইল)</div>') +
+    '<div class="or">— অথবা —</div><div class="dots">' + dots + '</div>' +
+    (ready ? '<button class="btn" id="bDl">⬇️ ডাউনলোড / ভিডিও নিন</button>'
+           : '<button class="btn alt" id="bAd">▶ বিজ্ঞাপন দেখুন (' + done + '/' + need + ')</button>') +
+    '<div class="acts"><button id="bShare">📤 শেয়ার</button><button id="bReport">🚩 রিপোর্ট</button></div>' +
+    '<div class="hint">' + need + 'টি বিজ্ঞাপন দেখলে ডাউনলোড অপশন আসবে। ভিডিও আরেকটি বটে পাঠানো হবে।</div></div></div>';
+}
+function openSheet(v) {
+  cur = v; v._done = v._done || 0;
+  api('/api/view', {id: v.id}).then(r => { v.views = r.views; if (cur === v) drawSheet(); }).catch(() => {});
+  drawSheet(); $('#sheet').classList.add('on');
+}
+function drawSheet() {
+  const s = $('#sheet'); s.innerHTML = sheetHTML(cur);
+  $('#sx').onclick = closeSheet;
+  $('#bLike').onclick = async () => { const r = await api('/api/like', {id: cur.id}); cur.liked = r.liked; cur.likes = r.likes; haptic(); drawSheet(); refreshCard(cur); };
+  $('#bFav').onclick = async () => {
+    const r = await api('/api/fav', {id: cur.id}); cur.fav = r.fav; haptic(); drawSheet();
+    if (tab === 'fav' && !r.fav) { const e = document.querySelector('.card[data-id="' + cur.id + '"]'); if (e) e.remove(); }
+  };
+  $('#bCoin').onclick = unlockCoin;
+  const share = $('#bShare'); if (share) share.onclick = () => openTg('https://t.me/share/url?url=' + encodeURIComponent(cfg.ref_link.split('?')[0] + '?start=v_' + cur.id) + '&text=' + encodeURIComponent(cur.caption || 'ভিডিও দেখুন'));
+  const report = $('#bReport'); if (report) report.onclick = async () => { try { await api('/api/video-report', {id:cur.id, reason:'User reported'}); toast('রিপোর্ট গ্রহণ করা হয়েছে'); } catch(e) { toast(e.message==='http409'?'এই ভিডিও আগে রিপোর্ট করেছেন':'রিপোর্ট পাঠানো যায়নি'); } };
+  const ad = $('#bAd'); if (ad) ad.onclick = watchAd;
+  const dl = $('#bDl'); if (dl) dl.onclick = unlockAds;
+}
+function closeSheet() { $('#sheet').classList.remove('on'); cur = null; }
+function refreshCard(v) {
+  const e = document.querySelector('.card[data-id="' + v.id + '"] .meta');
+  if (e) e.outerHTML = metaHTML(v);
+}
+function openTg(link) { try { tg.openTelegramLink(link); } catch (e) { window.open(link, '_blank'); } }
+async function unlockCoin() {
+  try {
+    const r = await api('/api/unlock', {id: cur.id, mode: 'coin'});
+    cfg.coins = r.coins; setCoin(); toast('✅ আনলক হয়েছে!'); openTg(r.link);
+  } catch (e) { toast('❌ কয়েন যথেষ্ট না'); }
+}
+async function watchAd() {
+  const v = cur, b = $('#bAd'); b.disabled = true;
+  try {
+    const st = await api('/api/ad/start', {id: v.id});
+    v._done = st.done;
+    if (st.done >= st.need) { drawSheet(); return; }
+    await showAd(st.ad, st.seconds, 'বিজ্ঞাপন ' + (st.done + 1) + '/' + st.need);
+    const r = await api('/api/ad/done', {id: v.id, token: st.token});
+    v._done = r.done;
+    toast(r.done >= r.need ? '✅ সব বিজ্ঞাপন শেষ!' : '✅ ' + r.done + '/' + r.need);
+  } catch (e) { toast(e.message==='http503'?'Admin এখনো কোনো বিজ্ঞাপন যোগ করেননি':'⚠️ আবার চেষ্টা করুন'); }
+  if (cur === v) drawSheet();
+}
+async function unlockAds() {
+  try {
+    const r = await api('/api/unlock', {id: cur.id, mode: 'ads'});
+    cur._done = 0; openTg(r.link); drawSheet();
+  } catch (e) { toast('⚠️ আগে সব বিজ্ঞাপন দেখুন'); cur._done = 0; drawSheet(); }
+}
+
+/* ---------------- profile ---------------- */
+async function renderProfile() {
+  const box = $('#view'); box.innerHTML = '<div class="spin">⏳ লোড হচ্ছে...</div>';
+  const p = await api('/api/profile');
+  cfg.coins = p.coins; setCoin();
+  box.innerHTML = '<div class="prof"><div class="pc"><div style="color:var(--sub)">👋 ' + esc(p.name) + '</div>' +
+    '<div class="big">🪙 ' + p.coins + '</div><div style="color:var(--sub);font-size:13px">' + cfg.coin_cost + ' কয়েনে ১টি ভিডিও, কোনো বিজ্ঞাপন ছাড়াই</div></div>' +
+    '<div class="pc"><b>🎁 রেফার করুন, কয়েন জিতুন</b><div style="color:var(--sub);font-size:13px;margin-top:4px">প্রতি সফল রেফারে ' + cfg.coin_per_ref + ' কয়েন</div>' +
+    '<div class="ref">' + esc(cfg.ref_link) + '</div><div class="acts"><button id="pCopy">📋 কপি</button><button id="pShare">📤 শেয়ার</button></div></div>' +
+    '<div class="stats"><div><b>' + p.watched + '</b><small>🎬 দেখেছেন</small></div><div><b>' + p.refs + '</b><small>👥 রেফার</small></div>' +
+    '<div><b>' + p.favs + '</b><small>⭐ ফেভারিট</small></div><div><b>' + p.likes + '</b><small>❤️ লাইক</small></div></div>' +
+    '<div class="pc"><b>🌐 Language</b><select id="langPick" style="width:100%;padding:10px;margin-top:8px;border-radius:10px"><option value="bn" ' + (p.lang==='bn'?'selected':'') + '>বাংলা</option><option value="en" ' + (p.lang==='en'?'selected':'') + '>English</option><option value="hi" ' + (p.lang==='hi'?'selected':'') + '>हिन्दी</option><option value="ar" ' + (p.lang==='ar'?'selected':'') + '>العربية</option><option value="ur" ' + (p.lang==='ur'?'selected':'') + '>اردو</option></select></div>' +
+    '<div class="pc"><b>🕘 সর্বশেষ দেখা ভিডিও</b>' + (p.history.length ? p.history.map(h =>
+      '<div class="hist" data-id="' + h.id + '"><span>' + esc((h.caption || 'ভিডিও #' + h.id).slice(0, 40)) + '</span><small>' + ago(h.ts) + '</small></div>').join('')
+      : '<div style="color:var(--sub);margin-top:8px">এখনো কিছু দেখেননি।</div>') + '<button class="btn alt" id="clearHistory">🧹 History Clear</button></div></div>';
+  const clearHistory = $('#clearHistory'); if (clearHistory) clearHistory.onclick = async () => { if(!confirm('Watch history মুছে ফেলবেন?')) return; await api('/api/history/clear',{}); toast('History clear হয়েছে'); renderProfile(); };
+  $('#pCopy').onclick = () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(cfg.ref_link).then(() => toast('✅ কপি হয়েছে'), () => prompt('কপি করুন', cfg.ref_link));
+    else prompt('কপি করুন', cfg.ref_link);
+  };
+  $('#pShare').onclick = () => openTg('https://t.me/share/url?url=' + encodeURIComponent(cfg.ref_link) + '&text=' + encodeURIComponent('🔥 ভাইরাল ভিডিও দেখতে জয়েন করুন!'));
+}
+async function openById(id) {
+  try {
+    const r = await api('/api/videos?id=' + id + '&limit=1');
+    if (r.items[0]) { byId[id] = r.items[0]; openSheet(byId[id]); }
+  } catch (e) {}
+}
+function setCoin() { $('#coin').textContent = '🪙 ' + cfg.coins; }
+
+/* ---------------- tabs / events ---------------- */
+let reelOffset = 0, reelMore = false, reelLoading = false, reelObserver = null, reelCardObserver = null, reelQueryKey = '';
+function reelCardHTML(v){
+  return '<article class="reel" data-reel="'+v.id+'"><div class="th"><video class="reel-video" muted playsinline preload="metadata" poster="/thumb/'+v.id+'" src="/media/'+v.id+'"></video></div>'+ 
+    '<div class="reelinfo"><b>'+esc(v.caption||'Shorts #'+v.id)+'</b><div class="meta">'+esc(v.cat||'Shorts')+' · 👁 '+num(v.views)+' · ❤️ '+num(v.likes)+'</div><div class="reelacts"><button data-rlike="'+v.id+'">'+(v.liked?'❤️':'🤍')+' '+num(v.likes)+'</button><button data-rfav="'+v.id+'">'+(v.fav?'⭐ Saved':'☆ Favorite')+'</button><button data-ropen="'+v.id+'">Details</button><button data-rreport="'+v.id+'">🚩 Report</button></div></div></article>';
+}
+function observeReelCards(feed){
+  if(reelCardObserver) reelCardObserver.disconnect();
+  reelCardObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    const video=entry.target.querySelector('video.reel-video'); if(!video)return;
+    if(entry.isIntersecting && entry.intersectionRatio>=0.72){
+      if(!video.dataset.viewed){video.dataset.viewed='1';const card=video.closest('[data-reel]');if(card)api('/api/view',{id:Number(card.dataset.reel)}).then(r=>{const v=byId[card.dataset.reel];if(v){v.views=r.views;const m=card.querySelector('.meta');if(m)m.innerHTML=esc(v.cat||'Shorts')+' · 👁 '+num(r.views)+' · ❤️ '+num(v.likes);}}).catch(()=>{});}
+      feed.querySelectorAll('video.reel-video').forEach(other=>{if(other!==video)other.pause();});
+      video.muted=true; const play=video.play(); if(play&&play.catch)play.catch(()=>{});
+    } else video.pause();
+  }),{root:feed,threshold:[0,0.35,0.72,1]});
+  feed.querySelectorAll('.reel').forEach(card=>reelCardObserver.observe(card));
+}
+async function loadMoreReels(reset=false){
+  if(reelLoading || (!reset && !reelMore)) return;
+  const key=String(cat)+'|'+term;
+  if(reset){
+    reelQueryKey=key; reelOffset=0; reelMore=true;
+    if(reelObserver) reelObserver.disconnect(); if(reelCardObserver) reelCardObserver.disconnect();
+    $('#view').innerHTML='<div class="spin">Shorts লোড হচ্ছে...</div>';
+  } else if(key!==reelQueryKey) return;
+  reelLoading=true;
+  try{
+    const params=new URLSearchParams({cat:String(cat||0),q:term||'',offset:String(reelOffset),limit:'8'});
+    const r=await api('/api/shorts?'+params.toString()); const list=r.items||[];
+    if(reset && !list.length){$('#view').innerHTML='<div class="reels-empty">এই ক্যাটাগরিতে কোনো Shorts পাওয়া যায়নি।</div>';reelMore=false;return;}
+    list.forEach(v=>{byId[v.id]=v;});
+    if(reset){$('#view').innerHTML='<div class="reels-feed" id="reelsFeed"></div>';}
+    const feed=$('#reelsFeed');
+    if(!feed)return;
+    const oldSentinel=$('#reelSentinel'); if(oldSentinel)oldSentinel.remove();
+    feed.insertAdjacentHTML('beforeend',list.map(reelCardHTML).join(''));
+    reelOffset+=list.length; reelMore=!!r.more;
+    feed.insertAdjacentHTML('beforeend','<div class="reel-loader" id="reelSentinel">'+(reelMore?'আরও ভিডিও লোড হচ্ছে…':'সব Shorts দেখানো হয়েছে')+'</div>');
+    observeReelCards(feed);
+    if(reelObserver)reelObserver.disconnect();
+    reelObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))loadMoreReels(false);},{root:feed,rootMargin:'500px'});
+    const sentinel=$('#reelSentinel');if(sentinel&&reelMore)reelObserver.observe(sentinel);
+  }catch(e){
+    const feed=$('#reelsFeed'); if(feed)feed.insertAdjacentHTML('beforeend','<div class="reel-loader">লোড হয়নি। আবার স্ক্রল করুন।</div>');
+    else $('#view').innerHTML='<div class="empty">Shorts লোড করা যায়নি। আবার চেষ্টা করুন।</div>';
+  }finally{reelLoading=false;}
+}
+async function renderReels(){
+  if(!cfg.features || !cfg.features.shorts){$('#view').innerHTML='<div class="empty">Shorts সাময়িকভাবে বন্ধ আছে।</div>';return;}
+  await loadMoreReels(true);
+}
+
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#sbox').style.display = t === 'me' ? 'none' : '';
+  renderChips();
+  if (t === 'me') renderProfile().catch(() => {}); else if(t==='reels') renderReels(); else loadFeed(true);
+  window.scrollTo(0, 0);
+}
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cat = +b.dataset.c; renderChips(); const active=$('#chips button.on'); if(active)active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); if(tab==='reels') renderReels(); else loadFeed(true); } });
+let st; $('#q').addEventListener('input', e => { clearTimeout(st); st = setTimeout(() => { term = e.target.value.trim(); if(tab==='reels') renderReels(); else loadFeed(true); }, 350); });
+$('#view').addEventListener('change', async e=>{if(e.target.id==='langPick'){await api('/api/language',{lang:e.target.value});toast('Language saved');}});
+$('#view').addEventListener('click', async e => {
+  const rv=e.target.closest('video.reel-video');
+  if(rv){if(rv.paused){rv.play().catch(()=>{});}else{rv.pause();}return;}
+  const rl=e.target.closest('[data-rlike]'); if(rl){const r=await api('/api/like',{id:Number(rl.dataset.rlike)});rl.textContent=(r.liked?'❤️ ':'🤍 ')+num(r.likes);return;}
+  const rf=e.target.closest('[data-rfav]'); if(rf){const r=await api('/api/fav',{id:Number(rf.dataset.rfav)});rf.textContent=r.fav?'⭐ Saved':'☆ Favorite';return;}
+  const ro=e.target.closest('[data-ropen]'); if(ro)return openById(ro.dataset.ropen);
+  const rr=e.target.closest('[data-rreport]'); if(rr){try{await api('/api/video-report',{id:Number(rr.dataset.rreport),reason:'User reported'});toast('রিপোর্ট গ্রহণ করা হয়েছে');}catch(e){toast(e.message==='http409'?'আগে রিপোর্ট করেছেন':'রিপোর্ট পাঠানো যায়নি');}return;}
+  const reel=e.target.closest('[data-reel]'); if(reel && !e.target.closest('button'))return openById(reel.dataset.reel);
+  const sp = e.target.closest('[data-adid]');
+  if (sp) {
+    const a = cfg.ads.find(x => x.id == sp.dataset.adid);
+    if (a) { if (a.kind === 'link') openExt(a.value); else showAd(a, 3, 'স্পনসর'); }
+    return;
+  }
+  const h = e.target.closest('.hist'); if (h) return openById(h.dataset.id);
+  const c = e.target.closest('.card[data-id]'); if (c && !e.target.closest('video, audio, button, input') && byId[c.dataset.id]) openSheet(byId[c.dataset.id]);
+});
+$('#view').addEventListener('ended', e=>{
+  if(!e.target.matches('video.reel-video'))return;
+  const current=e.target.closest('.reel'); const next=current && current.nextElementSibling;
+  if(next && next.classList.contains('reel')) next.scrollIntoView({behavior:'smooth',block:'start'});
+},{capture:true});
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+setInterval(() => document.querySelectorAll('.ago').forEach(e => e.textContent = '🕒 ' + ago(+e.dataset.ts)), 30000);
+
+(async function init() {
+  try {
+    cfg = await api('/api/config');
+    skew = cfg.now - Date.now() / 1000;
+    applyTheme(cfg.theme);
+    $('#title').textContent = cfg.title; document.title = cfg.title; setCoin();
+    setupBanner(); renderChips();
+    await loadFeed(true);
+    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+    const vid = new URLSearchParams(location.search).get('v') || (/^v\d+$/.test(sp) ? sp.slice(1) : '');
+    if (vid && +vid) openById(+vid);
+    else if (cfg.interstitial && !sessionStorage.getItem('ints')) {
+      const ad = pick(['html', 'monetag']);
+      if (ad) { sessionStorage.setItem('ints', '1'); setTimeout(() => showAd(ad, 3, 'স্পনসর'), 700); }
+    }
+  } catch (e) { if (e.message !== 'locked') $('#view').innerHTML = '<div class="empty">⚠️ সার্ভারে সমস্যা। একটু পরে চেষ্টা করুন।</div>'; }
+})();
+</script>
+</body>
+</html>
+
